@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kanji N5</title>
+  <title>Kanji</title>
 
   <!-- Para que funcione como app en el iPhone -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Kanji N5">
+  <meta name="apple-mobile-web-app-title" content="Kanji">
   <meta name="theme-color" content="#1d2340">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png?v=2">
+  <link rel="icon" href="icon-192.png?v=2">
   <link rel="manifest" href="manifest.json">
 
   <link rel="stylesheet" href="style.css">
@@ -21,10 +21,18 @@
 
   <!-- ============ PANTALLA DE BIENVENIDA ============ -->
   <section id="screen-home" class="screen active">
+    <div class="levels" id="levels">
+      <button class="level active" data-level="N5">N5</button>
+      <button class="level locked" data-level="N4">N4</button>
+      <button class="level locked" data-level="N3">N3</button>
+      <button class="level locked" data-level="N2">N2</button>
+      <button class="level locked" data-level="N1">N1</button>
+    </div>
+
     <div class="home-top">
-      <div class="logo">漢字</div>
-      <h1>Kanji N5</h1>
-      <p class="subtitle">Practica la lectura de los kanjis</p>
+      <div class="logo home-logo">漢字</div>
+      <h1>Kanji</h1>
+      <p class="subtitle">Practica la lectura · <span id="level-name">N5</span></p>
     </div>
 
     <div class="stats">
@@ -51,6 +59,10 @@
           <option value="25">25</option>
         </select>
       </label>
+      <div class="backup">
+        <button id="btn-export" class="btn btn-ghost">Copiar respaldo</button>
+        <button id="btn-import" class="btn btn-ghost">Restaurar respaldo</button>
+      </div>
       <button id="btn-reset" class="btn btn-danger-ghost">Borrar mi progreso</button>
     </details>
   </section>

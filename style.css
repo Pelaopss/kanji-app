@@ -67,6 +67,9 @@ body {
 .btn-ghost { background: transparent; border: 1.5px solid var(--line); color: var(--text); }
 .btn-right { background: var(--ok); color: #fff; }
 .btn-wrong { background: var(--bad); color: #fff; }
+.backup { display: flex; gap: 8px; margin-top: 10px; }
+.backup .btn { flex: 1; font-size: 15px; padding: 12px 8px; }
+.group-title { font-size: 13px; font-weight: 700; color: var(--ink); margin: 14px 0 2px; }
 .btn-danger-ghost { background: transparent; border: 1.5px solid var(--bad); color: #e58a84; width: 100%; margin-top: 14px; }
 
 .icon-btn {
@@ -75,7 +78,22 @@ body {
 }
 
 /* ===== Inicio ===== */
-.home-top { text-align: center; margin-top: 6vh; }
+.levels { display: flex; gap: 8px; }
+.level {
+  flex: 1;
+  font: inherit; font-weight: 700; font-size: 16px;
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.level.active { background: var(--card); color: var(--bg); border-color: var(--card); }
+.level.locked { opacity: .35; cursor: default; }
+
+.home-top { text-align: center; margin-top: 5vh; }
+.home-top .home-logo, .home-top h1 { font-family: var(--font-jp); font-weight: 700; }
 .logo {
   font-family: var(--font-kanji);
   font-size: 84px;

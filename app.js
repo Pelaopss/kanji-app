@@ -35,7 +35,7 @@ const KANA = {
   さ:"sa",し:"shi",す:"su",せ:"se",そ:"so", ざ:"za",じ:"yi",ず:"zu",ぜ:"ze",ぞ:"zo",
   た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to", だ:"da",ぢ:"yi",づ:"zu",で:"de",ど:"do",
   な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",
-  は:"ja",ひ:"ji",ふ:"fu",へ:"je",ほ:"jo", ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",
+  は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho", ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",
   ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po",
   ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",
   や:"ya",ゆ:"yu",よ:"yo",
@@ -113,38 +113,43 @@ function showScreen(name) {
   $("screen-" + name).classList.add("active");
 }
 
+// ---------- Nivel elegido (N5, N4…) ----------
+function level() { return state.settings.level || "N5"; }
+function deck() { return DECKS[level()] || []; }
+
 // ---------- Cálculos para la pantalla de inicio ----------
 function dueCards() {
   const t = today();
-  return KANJI.filter(c => state.cards[c.k] && state.cards[c.k].due <= t);
+  return deck().filter(c => state.cards[c.k] && state.cards[c.k].due <= t);
 }
 function newLeftToday() {
   const used = state.newToday.date === today() ? state.newToday.count : 0;
   return Math.max(0, state.settings.newPerDay - used);
 }
+// Los kanjis nuevos se eligen al azar entre los que aún no has visto
 function newCards() {
-  return KANJI.filter(c => !state.cards[c.k]).slice(0, newLeftToday());
+  return shuffle(deck().filter(c => !state.cards[c.k])).slice(0, newLeftToday());
 }
 
 function renderHome() {
+  const d = deck();
   const due = dueCards().length;
   const nw = newCards().length;
-  const seen = Object.keys(state.cards).length;
+  const seen = d.filter(c => state.cards[c.k]).length;
   $("stat-due").textContent = due;
   $("stat-new").textContent = nw;
-  $("stat-seen").textContent = seen + "/" + KANJI.length;
+  $("stat-seen").textContent = seen + "/" + d.length;
   $("set-new").value = String(state.settings.newPerDay);
+  $("level-name").textContent = level();
+  document.querySelectorAll(".level").forEach(b => {
+    b.classList.toggle("active", b.dataset.level === level());
+    b.classList.toggle("locked", (DECKS[b.dataset.level] || []).length === 0);
+  });
 
   const nothing = due + nw === 0;
   $("btn-start").classList.toggle("hidden", nothing);
   $("btn-free").classList.toggle("hidden", !(nothing && seen > 0));
-  if (nothing) {
-    $("home-msg").textContent = seen === KANJI.length && dueCards().length === 0
-      ? "¡Todo al día! Vuelve mañana para tus repasos."
-      : "¡Listo por hoy! Vuelve mañana.";
-  } else {
-    $("home-msg").textContent = "";
-  }
+  $("home-msg").textContent = nothing ? "¡Listo por hoy! Vuelve mañana para tus repasos." : "";
   showScreen("home");
 }
 
@@ -154,12 +159,12 @@ let session = null;
 function startSession(free) {
   let items;
   if (free) {
-    const seen = KANJI.filter(c => state.cards[c.k]);
+    const seen = deck().filter(c => state.cards[c.k]);
     items = shuffle(seen).map(c => ({ card: c, isNew: false, graded: true }));
   } else {
-    const due = shuffle(dueCards()).map(c => ({ card: c, isNew: false, graded: false }));
+    const due = dueCards().map(c => ({ card: c, isNew: false, graded: false }));
     const nw = newCards().map(c => ({ card: c, isNew: true, graded: false }));
-    items = [...nw, ...due];
+    items = shuffle([...nw, ...due]); // nuevos y repasos mezclados al azar
   }
   if (items.length === 0) return;
   session = { queue: items, pos: 0, free, ok: 0, bad: 0, hints: 0 };
@@ -289,8 +294,10 @@ function showBack(correct) {
   html += "<h3>On'yomi <small>· lectura de origen chino</small></h3>" + readingRows(c.on);
   if (c.kun.length) html += "<h3>Kun'yomi <small>· lectura japonesa</small></h3>" + readingRows(c.kun);
 
+  // Si hay más de 3 ejemplos (como en los números), se eligen 3 al azar cada vez
+  const examples = c.ex.length > 3 ? shuffle(c.ex.slice()).slice(0, 3) : c.ex;
   html += "<h3>Ejemplos</h3>";
-  html += c.ex.map(e =>
+  html += examples.map(e =>
     '<div class="example">' +
       '<div class="ex-word"><span class="w">' + e.w + '</span><span class="r">' + e.r +
       '</span><span class="p">≈ ' + toSpanish(e.r) + "</span>" + sayBtn(e.r) + "</div>" +
@@ -305,19 +312,34 @@ function showBack(correct) {
 
   if (c.num) {
     html += "<h3>Formas de contar <small>· cambia según lo que cuentas</small></h3>";
-    html += COUNTERS.map(ct => {
-      const r = ct.r[c.num - 1];
-      const firstReading = r.split(" ")[0];
-      return '<div class="counter">' +
-        '<div class="c-head"><span class="c-k">' + ct.c.replace("〜", c.k) + '</span><span class="what">' + ct.what + "</span></div>" +
-        '<div class="reading"><span class="kana">' + r + '</span><span class="pron">' + toSpanish(firstReading) + "</span>" + sayBtn(firstReading) + "</div>" +
-        "</div>";
+    html += COUNTERS.map(g =>
+      '<div class="group-title">' + g.group + "</div>" +
+      g.items.map(ct => {
+        const r = ct.r[c.num - 1];
+        const firstReading = r.split(" ")[0];
+        return '<div class="counter">' +
+          '<div class="c-head"><span class="c-k">' + ct.c.replace("〜", c.k) + '</span><span class="what">' + ct.what + "</span></div>" +
+          '<div class="reading"><span class="kana">' + r + '</span><span class="pron">' + toSpanish(firstReading) + "</span>" + sayBtn(firstReading) + "</div>" +
+          "</div>";
+      }).join("")
+    ).join("");
+  }
+
+  if (c.mult) {
+    const NUMS = ["", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+    const val = MULT_VALUE[c.mult];
+    html += "<h3>Contar de " + val.toLocaleString("es-CL") + " en " + val.toLocaleString("es-CL") + " <small>· fíjate en los cambios de sonido</small></h3>";
+    html += MULT[c.mult].map((r, i) => {
+      const label = (c.mult === "万" && i === 0 ? "一" : NUMS[i]) + c.mult;
+      return '<div class="counter"><div class="c-head"><span class="c-k">' + label + '</span><span class="what">' +
+        ((i + 1) * val).toLocaleString("es-CL") + '</span></div>' +
+        '<div class="reading"><span class="kana">' + r + '</span><span class="pron">' + toSpanish(r) + "</span>" + sayBtn(r) + "</div></div>";
     }).join("");
   }
 
   html +=
     '<details class="guide"><summary>¿Cómo leer la pronunciación (≈)?</summary><ul>' +
-    "<li><b>j</b> suave, como un suspiro (no como la j fuerte de «jamón»).</li>" +
+    "<li><b>h</b> no es muda: suena como una j muy suave, como un suspiro (ha ≈ «ja» suave).</li>" +
     "<li><b>y</b> en «yi, ya, yu, yo» suena como la «ll» de «llama».</li>" +
     "<li><b>z</b> es una «s» zumbada, como la z del inglés «zoo».</li>" +
     "<li><b>r</b> siempre suave, como en «pero», nunca como en «perro».</li>" +
@@ -344,7 +366,7 @@ function finish() {
     $("done-msg").textContent = "El repaso libre no cambia tus fechas de repaso.";
   } else {
     const tomorrow = addDays(1);
-    const n = KANJI.filter(c => state.cards[c.k] && state.cards[c.k].due <= tomorrow).length;
+    const n = deck().filter(c => state.cards[c.k] && state.cards[c.k].due <= tomorrow).length;
     $("done-msg").textContent = n > 0 ? "Mañana tendrás " + n + " kanji(s) para repasar." : "";
   }
   session = null;
@@ -361,6 +383,43 @@ $("btn-next").onclick = next;
 $("btn-home").onclick = renderHome;
 $("btn-exit").onclick = () => { session = null; renderHome(); };
 $("set-new").onchange = e => { state.settings.newPerDay = Number(e.target.value); saveState(); renderHome(); };
+$("levels").onclick = e => {
+  const b = e.target.closest(".level");
+  if (!b) return;
+  if (b.classList.contains("locked")) {
+    $("home-msg").textContent = "El nivel " + b.dataset.level + " estará disponible más adelante.";
+    return;
+  }
+  state.settings.level = b.dataset.level;
+  saveState();
+  renderHome();
+};
+
+// Respaldo: copia tu progreso como texto (para pegarlo en Notas, por ejemplo)
+$("btn-export").onclick = async () => {
+  const text = JSON.stringify(state);
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Respaldo copiado. Pégalo en la app Notas para guardarlo.");
+  } catch (e) {
+    prompt("Copia este texto y guárdalo:", text);
+  }
+};
+$("btn-import").onclick = () => {
+  const text = prompt("Pega aquí el texto de tu respaldo:");
+  if (!text) return;
+  try {
+    const s = JSON.parse(text);
+    if (!s || !s.cards) throw new Error();
+    state = s;
+    saveState();
+    renderHome();
+    alert("¡Progreso restaurado!");
+  } catch (e) {
+    alert("Ese texto no parece un respaldo válido.");
+  }
+};
+
 $("btn-reset").onclick = () => {
   if (confirm("¿Seguro? Se borrará todo tu progreso y empezarás de cero.")) {
     localStorage.removeItem(STORAGE_KEY);

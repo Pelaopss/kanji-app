@@ -1,6 +1,6 @@
 {
-  "name": "Kanji N5",
-  "short_name": "Kanji N5",
+  "name": "Kanji",
+  "short_name": "Kanji",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
