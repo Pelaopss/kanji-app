@@ -2,11 +2,111 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kanji App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kanji N5</title>
+
+  <!-- Para que funcione como app en el iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kanji N5">
+  <meta name="theme-color" content="#1d2340">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body style="font-family: sans-serif; text-align: center; padding-top: 80px;">
-  <div style="font-size: 120px;">日</div>
-  <p>¡Funciona! Mi app de kanji está en línea.</p>
+<body>
+
+  <!-- ============ PANTALLA DE BIENVENIDA ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="home-top">
+      <div class="logo">漢字</div>
+      <h1>Kanji N5</h1>
+      <p class="subtitle">Practica la lectura de los kanjis</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span id="stat-due">0</span><label>repasos hoy</label></div>
+      <div class="stat"><span id="stat-new">0</span><label>nuevos hoy</label></div>
+      <div class="stat"><span id="stat-seen">0</span><label>vistos</label></div>
+    </div>
+
+    <p id="home-msg" class="home-msg"></p>
+
+    <div class="home-actions">
+      <button id="btn-start" class="btn btn-primary btn-big">Empezar</button>
+      <button id="btn-free" class="btn btn-ghost hidden">Repaso libre</button>
+    </div>
+
+    <details class="settings">
+      <summary>Ajustes</summary>
+      <label class="row">
+        Kanjis nuevos por día
+        <select id="set-new">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="25">25</option>
+        </select>
+      </label>
+      <button id="btn-reset" class="btn btn-danger-ghost">Borrar mi progreso</button>
+    </details>
+  </section>
+
+  <!-- ============ PANTALLA DE ESTUDIO ============ -->
+  <section id="screen-study" class="screen">
+    <header class="study-bar">
+      <button id="btn-exit" class="icon-btn" aria-label="Salir">✕</button>
+      <div class="progress"><div id="progress-fill"></div></div>
+      <span id="progress-text">1/10</span>
+    </header>
+
+    <!-- Frente de la tarjeta -->
+    <div id="front" class="front">
+      <span id="badge-new" class="badge hidden">nuevo</span>
+      <span id="badge-free" class="badge badge-free hidden">repaso libre</span>
+      <div id="big-kanji" class="big-kanji">一</div>
+      <p class="question">¿Cómo se lee?</p>
+      <div id="hints" class="hints"></div>
+
+      <div class="front-actions">
+        <button id="btn-hint" class="btn btn-ghost">💡 Pista</button>
+        <div class="answer-row">
+          <button id="btn-wrong" class="btn btn-wrong">✗ No lo sabía</button>
+          <button id="btn-right" class="btn btn-right">✓ Lo sabía</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reverso de la tarjeta -->
+    <div id="back" class="back hidden">
+      <div class="back-scroll">
+        <div id="result" class="result"></div>
+        <div class="card" id="card-back"></div>
+      </div>
+      <div class="back-actions">
+        <button id="btn-next" class="btn btn-primary btn-big">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA FINAL ============ -->
+  <section id="screen-done" class="screen">
+    <div class="done-box">
+      <div class="logo small">お疲れ様</div>
+      <p class="done-sub">otsukaresama · ¡buen trabajo!</p>
+      <div class="stats">
+        <div class="stat ok"><span id="done-ok">0</span><label>acertados</label></div>
+        <div class="stat bad"><span id="done-bad">0</span><label>fallados</label></div>
+      </div>
+      <p id="done-msg" class="home-msg"></p>
+      <button id="btn-home" class="btn btn-primary btn-big">Volver al inicio</button>
+    </div>
+  </section>
+
+  <script src="kanji-data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
