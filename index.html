@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Kanji</title>
 
   <!-- Para que funcione como app en el iPhone -->
@@ -11,15 +11,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kanji">
   <meta name="theme-color" content="#1d2340">
-  <link rel="apple-touch-icon" href="icon-180.png?v=2">
-  <link rel="icon" href="icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="icon-180.png?v=3">
+  <link rel="icon" href="icon-192.png?v=3">
   <link rel="manifest" href="manifest.json">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ============ PANTALLA DE BIENVENIDA ============ -->
+  <!-- Aviso cuando el teléfono está en horizontal -->
+  <div id="rotate">
+    <div class="rotate-icon">📱</div>
+    <p>Gira el teléfono a vertical</p>
+  </div>
+
+  <!-- ============ PANTALLA DE INICIO ============ -->
   <section id="screen-home" class="screen active">
     <div class="levels" id="levels">
       <button class="level active" data-level="N5">N5</button>
@@ -30,9 +36,17 @@
     </div>
 
     <div class="home-top">
-      <div class="logo home-logo">漢字</div>
+      <div class="home-logo">漢字</div>
       <h1>Kanji</h1>
-      <p class="subtitle">Practica la lectura · <span id="level-name">N5</span></p>
+    </div>
+
+    <div class="seg" id="seg-kind">
+      <button data-kind="kanji">Kanjis</button>
+      <button data-kind="word">Palabras</button>
+    </div>
+    <div class="seg seg-small" id="seg-mode">
+      <button data-mode="cards">Tarjetas</button>
+      <button data-mode="quiz">Alternativas</button>
     </div>
 
     <div class="stats">
@@ -46,12 +60,13 @@
     <div class="home-actions">
       <button id="btn-start" class="btn btn-primary btn-big">Empezar</button>
       <button id="btn-free" class="btn btn-ghost hidden">Repaso libre</button>
+      <button id="btn-list" class="btn btn-ghost">Ver lista</button>
     </div>
 
     <details class="settings">
       <summary>Ajustes</summary>
       <label class="row">
-        Kanjis nuevos por día
+        Nuevos por día
         <select id="set-new">
           <option value="5">5</option>
           <option value="10">10</option>
@@ -80,15 +95,21 @@
       <span id="badge-new" class="badge hidden">nuevo</span>
       <span id="badge-free" class="badge badge-free hidden">repaso libre</span>
       <div id="big-kanji" class="big-kanji">一</div>
-      <p class="question">¿Cómo se lee?</p>
+      <p id="question" class="question">¿Cómo se lee?</p>
       <div id="hints" class="hints"></div>
 
-      <div class="front-actions">
+      <!-- Modo tarjetas -->
+      <div id="front-cards" class="front-actions">
         <button id="btn-hint" class="btn btn-ghost">💡 Pista</button>
         <div class="answer-row">
           <button id="btn-wrong" class="btn btn-wrong">✗ No lo sabía</button>
           <button id="btn-right" class="btn btn-right">✓ Lo sabía</button>
         </div>
+      </div>
+
+      <!-- Modo alternativas -->
+      <div id="front-quiz" class="front-actions hidden">
+        <div id="options" class="options"></div>
       </div>
     </div>
 
@@ -107,7 +128,7 @@
   <!-- ============ PANTALLA FINAL ============ -->
   <section id="screen-done" class="screen">
     <div class="done-box">
-      <div class="logo small">お疲れ様</div>
+      <div class="done-logo">お疲れ様</div>
       <p class="done-sub">otsukaresama · ¡buen trabajo!</p>
       <div class="stats">
         <div class="stat ok"><span id="done-ok">0</span><label>acertados</label></div>
@@ -118,7 +139,48 @@
     </div>
   </section>
 
+  <!-- ============ LISTA ============ -->
+  <section id="screen-list" class="screen">
+    <header class="study-bar">
+      <button id="btn-list-back" class="icon-btn" aria-label="Volver">✕</button>
+      <h2 class="bar-title">Lista</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="seg" id="seg-list-kind">
+      <button data-kind="kanji">Kanjis</button>
+      <button data-kind="word">Palabras</button>
+    </div>
+    <input id="list-search" class="search" type="search" placeholder="Buscar: kanji, lectura o significado" autocomplete="off">
+    <div class="legend">
+      <span><i class="dot st-new"></i>sin ver</span>
+      <span><i class="dot st-learn"></i>aprendiendo</span>
+      <span><i class="dot st-ok"></i>bien</span>
+      <span><i class="dot st-strong"></i>dominado</span>
+    </div>
+    <div class="list-scroll"><div id="list-grid" class="grid"></div></div>
+  </section>
+
+  <!-- ============ DETALLE (desde la lista) ============ -->
+  <section id="screen-detail" class="screen">
+    <header class="study-bar">
+      <button id="btn-detail-back" class="icon-btn" aria-label="Volver">←</button>
+      <h2 class="bar-title" id="detail-title">Detalle</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="back">
+      <div class="back-scroll">
+        <div id="detail-status" class="result free"></div>
+        <div class="card" id="card-detail"></div>
+      </div>
+      <div class="back-actions detail-actions">
+        <button id="btn-known" class="btn btn-ghost">✓ Ya me lo sé</button>
+        <button id="btn-relearn" class="btn btn-ghost">↺ Volver a aprender</button>
+      </div>
+    </div>
+  </section>
+
   <script src="kanji-data.js"></script>
+  <script src="words-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
