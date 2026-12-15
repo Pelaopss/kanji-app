@@ -1,0 +1,8 @@
+# Copias de versiones anteriores (solo en el computador)
+kanji-app-v*/
+*.zip
+
+# Configuración local
+.claude/
+Thumbs.db
+desktop.ini
