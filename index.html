@@ -15,7 +15,7 @@
   <link rel="icon" href="icon-192.png?v=3">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -27,12 +27,17 @@
 
   <!-- ============ PANTALLA DE INICIO ============ -->
   <section id="screen-home" class="screen active">
+    <div class="home-bar">
     <div class="levels" id="levels">
       <button class="level active" data-level="N5">N5</button>
       <button class="level locked" data-level="N4">N4</button>
       <button class="level locked" data-level="N3">N3</button>
       <button class="level locked" data-level="N2">N2</button>
       <button class="level locked" data-level="N1">N1</button>
+    </div>
+    <button id="btn-settings" class="gear" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5L9 5.1a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.5l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+    </button>
     </div>
 
     <div class="home-top">
@@ -62,24 +67,65 @@
       <button id="btn-free" class="btn btn-ghost hidden">Repaso libre</button>
       <button id="btn-list" class="btn btn-ghost">Ver lista</button>
     </div>
+  </section>
 
-    <details class="settings">
-      <summary>Ajustes</summary>
-      <label class="row">
-        Nuevos por día
-        <select id="set-new">
-          <option value="5">5</option>
-          <option value="10">10</option>
-          <option value="15">15</option>
-          <option value="25">25</option>
+  <!-- ============ AJUSTES ============ -->
+  <section id="screen-settings" class="screen">
+    <header class="study-bar">
+      <button id="btn-settings-back" class="icon-btn" aria-label="Volver">←</button>
+      <h2 class="bar-title">Ajustes</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="settings">
+      <h3>Estudio</h3>
+      <label class="row">Nuevos por día
+        <select data-set="newPerDay">
+          <option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="25">25</option>
         </select>
       </label>
+      <label class="row">Orden
+        <select data-set="order">
+          <option value="mix">Mezclado</option><option value="due">Repasos primero</option>
+        </select>
+      </label>
+      <label class="row">Máximo por sesión
+        <select data-set="maxSession">
+          <option value="0">Sin límite</option><option value="10">10 tarjetas</option><option value="20">20 tarjetas</option><option value="30">30 tarjetas</option>
+        </select>
+      </label>
+
+      <h3>Pantalla</h3>
+      <label class="row">Mostrar romaji
+        <input type="checkbox" class="switch" data-set="romaji">
+      </label>
+      <label class="row">Kana de las frases
+        <select data-set="kana">
+          <option value="show">Siempre visible</option><option value="tap">Al tocar</option>
+        </select>
+      </label>
+      <label class="row">Tamaño de las fichas
+        <select data-set="textSize">
+          <option value="1">Normal</option><option value="1.12">Grande</option><option value="1.25">Muy grande</option>
+        </select>
+      </label>
+
+      <h3>Voz</h3>
+      <label class="row">Velocidad
+        <select data-set="voiceRate">
+          <option value="0.6">Lenta</option><option value="0.85">Normal</option><option value="1">Rápida</option>
+        </select>
+      </label>
+      <button id="btn-voice-test" class="btn btn-ghost btn-wide">Probar la voz</button>
+
+      <h3>Tu progreso</h3>
+      <p id="backup-date" class="set-note"></p>
       <div class="backup">
         <button id="btn-export" class="btn btn-ghost">Copiar respaldo</button>
         <button id="btn-import" class="btn btn-ghost">Restaurar respaldo</button>
       </div>
       <button id="btn-reset" class="btn btn-danger-ghost">Borrar mi progreso</button>
-    </details>
+      <p class="set-note center">Kanji · versión 4</p>
+    </div>
   </section>
 
   <!-- ============ PANTALLA DE ESTUDIO ============ -->
@@ -110,6 +156,10 @@
       <!-- Modo alternativas -->
       <div id="front-quiz" class="front-actions hidden">
         <div id="options" class="options"></div>
+        <div class="answer-row quiz-extra">
+          <button id="btn-dunno" class="btn btn-ghost">No sé</button>
+          <button id="btn-other" class="btn btn-ghost">Otra lectura</button>
+        </div>
       </div>
     </div>
 
@@ -149,6 +199,7 @@
     <div class="seg" id="seg-list-kind">
       <button data-kind="kanji">Kanjis</button>
       <button data-kind="word">Palabras</button>
+      <button data-kind="extra">Otros kanjis</button>
     </div>
     <input id="list-search" class="search" type="search" placeholder="Buscar: kanji, lectura o significado" autocomplete="off">
     <div class="legend">
@@ -165,7 +216,7 @@
     <header class="study-bar">
       <button id="btn-detail-back" class="icon-btn" aria-label="Volver">←</button>
       <h2 class="bar-title" id="detail-title">Detalle</h2>
-      <span class="bar-spacer"></span>
+      <span class="bar-spacer"><button id="btn-detail-close" class="icon-btn" aria-label="Cerrar todo">✕</button></span>
     </header>
     <div class="back">
       <div class="back-scroll">
@@ -173,14 +224,29 @@
         <div class="card" id="card-detail"></div>
       </div>
       <div class="back-actions detail-actions">
+        <button id="btn-add" class="btn btn-primary">+ Agregar a mis tarjetas</button>
         <button id="btn-known" class="btn btn-ghost">✓ Ya me lo sé</button>
+        <button id="btn-remove" class="btn btn-ghost">− Quitar</button>
         <button id="btn-relearn" class="btn btn-ghost">↺ Volver a aprender</button>
       </div>
     </div>
   </section>
 
-  <script src="kanji-data.js"></script>
-  <script src="words-data.js"></script>
-  <script src="app.js"></script>
+  <!-- ============ VENTANITA DE UN KANJI ============ -->
+  <div id="sheet" class="sheet-bg hidden">
+    <div class="sheet">
+      <div id="sheet-body"></div>
+      <div class="sheet-actions">
+        <button id="btn-sheet-close" class="btn btn-paper">Cerrar</button>
+        <button id="btn-sheet-open" class="btn btn-primary">Ver ficha completa</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="kanji-data.js?v=4"></script>
+  <script src="extra-data.js?v=4"></script>
+  <script src="parts-data.js?v=4"></script>
+  <script src="words-data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

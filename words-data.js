@@ -65,7 +65,7 @@ const WORDS = [
   { w: "非常口", r: "ひじょうぐち", m: "salida de emergencia", cat: "Letreros y avisos",
     s: "非常口を確認してください。", sr: "ひじょうぐちを かくにんしてください。", t: "Revisa dónde está la salida de emergencia." },
   { w: "注意", r: "ちゅうい", m: "atención, cuidado", cat: "Letreros y avisos",
-    s: "足元に注意してください。", sr: "あしもとに ちゅういしてください。", t: "Cuidado con el escalón." },
+    s: "足元に注意してください。", sr: "あしもとに ちゅういしてください。", t: "Cuidado donde pisa." },
   { w: "止まれ", r: "とまれ", m: "pare (señal de tránsito)", cat: "Letreros y avisos",
     s: "止まれの標識があります。", sr: "とまれの ひょうしきが あります。", t: "Hay un letrero de pare." },
   { w: "通行止め", r: "つうこうどめ", m: "calle cerrada", cat: "Letreros y avisos",

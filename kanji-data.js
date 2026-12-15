@@ -104,7 +104,7 @@ const KANJI = [
     ex: [
       { w: "九つ", r: "ここのつ", s: "九つの国を旅行しました。", sr: "ここのつの くにを りょこうしました。", t: "Viajé por nueve países." },
       { w: "九時", r: "くじ", s: "授業は九時からです。", sr: "じゅぎょうは くじからです。", t: "La clase es desde las nueve." },
-      { w: "九十", r: "きゅうじゅう", s: "祖父は九十歳です。", sr: "そふは きゅうじゅっさいです。", t: "Mi abuelo tiene 90 años." },
+      { w: "九十", r: "きゅうじゅう", s: "祖父は九十歳です。", sr: "そふは きゅうじゅっさいです。", t: "Mi abuelo tiene 90 años.", n: "Con 歳 cambia el sonido: きゅうじゅっさい." },
       { w: "九日", r: "ここのか", s: "九日は祝日です。", sr: "ここのかは しゅくじつです。", t: "El día 9 es feriado." },
       { w: "九百円", r: "きゅうひゃくえん", s: "全部で九百円です。", sr: "ぜんぶで きゅうひゃくえんです。", t: "En total son 900 yenes." }
     ]
@@ -113,7 +113,7 @@ const KANJI = [
     k: "十", m: ["diez"], on: ["ジュウ", "ジッ", "ジュッ"], kun: ["とお", "と"], num: 10,
     ex: [
       { w: "十日", r: "とおか", s: "十日に給料をもらいます。", sr: "とおかに きゅうりょうを もらいます。", t: "Recibo el sueldo el día 10." },
-      { w: "十分", r: "じゅっぷん", s: "あと十分で着きます。", sr: "あと じゅっぷんで つきます。", t: "Llego en diez minutos más." },
+      { w: "十分", r: "じゅっぷん", s: "あと十分で着きます。", sr: "あと じゅっぷんで つきます。", t: "Llego en diez minutos más.", n: "十分 también se lee じゅうぶん, y ahí significa «suficiente»." },
       { w: "十月", r: "じゅうがつ", s: "十月に友達が来ます。", sr: "じゅうがつに ともだちが きます。", t: "En octubre viene un amigo." },
       { w: "十時", r: "じゅうじ", s: "十時に寝ます。", sr: "じゅうじに ねます。", t: "Me acuesto a las diez." },
       { w: "十歳", r: "じゅっさい", s: "息子は十歳です。", sr: "むすこは じゅっさいです。", t: "Mi hijo tiene 10 años." }
@@ -156,7 +156,7 @@ const KANJI = [
     ex: [
       { w: "木", r: "き", s: "庭に大きい木があります。", sr: "にわに おおきい きが あります。", t: "Hay un árbol grande en el jardín." },
       { w: "木曜日", r: "もくようび", s: "木曜日は忙しいです。", sr: "もくようびは いそがしいです。", t: "El jueves estoy ocupado/a." },
-      { w: "木の葉", r: "このは", s: "木の葉が落ちています。", sr: "このはが おちています。", t: "Están cayendo las hojas de los árboles." }
+      { w: "木の葉", r: "このは", s: "木の葉が落ちています。", sr: "このはが おちています。", t: "Hay hojas de árbol caídas en el suelo." }
     ]
   },
   {
@@ -268,7 +268,7 @@ const KANJI = [
   {
     k: "円", m: ["yen", "círculo"], on: ["エン"], kun: ["まる.い"],
     ex: [
-      { w: "円", r: "えん", s: "このペンは百円です。", sr: "この ペンは ひゃくえんです。", t: "Este lápiz cuesta 100 yenes." },
+      { w: "円", r: "えん", s: "このペンは百円です。", sr: "この ペンは ひゃくえんです。", t: "Este lápiz pasta cuesta 100 yenes." },
       { w: "千円", r: "せんえん", s: "千円で足りますか。", sr: "せんえんで たりますか。", t: "¿Alcanza con 1.000 yenes?" },
       { w: "円い", r: "まるい", s: "円いテーブルを買いました。", sr: "まるい テーブルを かいました。", t: "Compré una mesa redonda.", n: "Normalmente «redondo» se escribe 丸い." }
     ]
@@ -570,7 +570,7 @@ const KANJI = [
 
   // ---------------- Naturaleza y clima ----------------
   {
-    k: "天", m: ["cielo"], on: ["テン"], kun: ["あめ", "あま"],
+    k: "天", m: ["cielo"], on: ["テン"], kun: ["あま-"],
     ex: [
       { w: "天気", r: "てんき", s: "明日の天気はどうですか。", sr: "あしたの てんきは どうですか。", t: "¿Cómo estará el tiempo mañana?" },
       { w: "天ぷら", r: "てんぷら", s: "天ぷらが大好きです。", sr: "てんぷらが だいすきです。", t: "Me encanta el tempura." },
